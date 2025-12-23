@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="ja">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>まどろみベーカリー 極</title>
+
+    <style>
+
+        :root {
+
+            --bg-color: #fdf6f0;
+
+            --primary-color: #ffb7b2;
+
+            --secondary-color: #ffdac1;
+
+            --text-color: #5d4037;
+
+            --accent-color: #e2f0cb;
+
+            --gold: #ffcc33;
+
+        }
+
+        body {
+
+            font-family: 'Hiragino Kaku Gothic ProN', sans-serif;
+
+            background-color: var(--bg-color);
+
+            color: var(--text-color);
+
+            margin: 0;
+
+            display: flex;
+
+            flex-direction: column;
+
+            align-items: center;
+
+        }
+
+        .container {
+
+            width: 95%;
+
+            max-width: 500px;
+
+            background: white;
+
+            padding: 20px;
+
+            border-radius: 40px;
+
+            box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+
+            text-align: center;
+
+            margin-top: 20px;
+
+            border: 8px solid var(--secondary-color);
+
+        }
+
+        /* ランク表示 */
+
+        .rank-badge {
+
+            background: var(--gold);
+
+            color: #fff;
+
+            padding: 5px 15px;
+
+            border-radius: 20px;
+
+            font-weight: bold;
+
+            display: inline-block;
+
+            margin-bottom: 10px;
+
+        }
+
+        #game-screen {
+
+            position: relative;
+
+            height: 250px;
+
+            background: linear-gradient(135deg, #e2f0cb 0%, #b5ead7 100%);
+
+            border-radius: 30px;
+
+            margin: 20px 0;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            overflow: hidden;
+
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.1);
+
+        }
+
+        #dough {
+
+            font-size: 100px;
+
+            cursor: pointer;
+
+            transition: 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+
+            user-select: none;
+
+        }
+
+        .btn-group {
+
+            display: grid;
+
+            grid-template-columns: 1fr 1fr;
+
+            gap: 10px;
+
+            margin-top: 20px;
+
+        }
+
+        .btn {
+
+            background-color: var(--primary-color);
+
+            border: none;
+
+            color: white;
+
+            padding: 15px 10px;
+
+            border-radius: 20px;
+
+            font-size: 0.9rem;
+
+            font-weight: bold;
+
+            cursor: pointer;
+
+            box-shadow: 0 5px 0 #e59a94;
+
+        }
+
+        .btn:active { transform: translateY(5px); box-shadow: none; }
+
+        .btn:disabled { background: #ccc; box-shadow: 0 5px 0 #aaa; cursor: default; }
+
+        /* 図鑑 */
+
+        .collection {
+
+            margin-top: 20px;
+
+            display: grid;
+
+            grid-template-columns: repeat(5, 1fr);
+
+            gap: 8px;
+
+        }
+
+        .item {
+
+            background: #fff;
+
+            border: 1px solid var(--secondary-color);
+
+            aspect-ratio: 1;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            font-size: 1.4rem;
+
+            border-radius: 12px;
+
+            filter: grayscale(1);
+
+            opacity: 0.3;
+
+        }
+
+        .item.unlocked { filter: grayscale(0); opacity: 1; background: var(--secondary-color); }
+
+        /* 疑似ランキング */
+
+        .ranking-box {
+
+            background: #fcf8f3;
+
+            border-radius: 20px;
+
+            padding: 15px;
+
+            margin-top: 20px;
+
+            text-align: left;
+
+        }
+
+        .ranking-item {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            padding: 5px 0;
+
+            border-bottom: 1px dashed #ddd;
+
+        }
+
+        .ad-container { margin: 30px 0; }
+
+        footer { font-size: 0.7rem; color: #999; padding: 20px; max-width: 500px; }
+
+    </style>
+
+</head>
+
+<body>
+
+<header style="text-align:center; padding-top:20px;">
+
+    <h1 style="margin:0; color:var(--text-color);">まどろみベーカリー</h1>
+
+    <p style="margin:5px 0; font-size:0.9rem;">夢をこねて、動物を焼こう</p>
+
+</header>
+
+<div class="container">
+
+    <div class="rank-badge" id="rank-name">見習いパン職人</div>
+
+    <div style="font-size: 1.5rem; font-weight: bold;">🥐 <span id="power">0</span> Pt</div>
+
+    
+
+    <div id="game-screen">
+
+        <div id="dough" onclick="tapDough()">🍞</div>
+
+    </div>
+
+    <div class="btn-group">
+
+        <button class="btn" onclick="bakeBread()">パンを焼く<br>(100pt)</button>
+
+        <button class="btn" id="upgrade-btn" onclick="upgradeBakery()" style="background-color:#b5ead7; box-shadow:0 5px 0 #89bfa8;">職人レベルUP<br>(500pt)</button>
+
+    </div>
+
+    <div id="save-msg" style="font-size:0.7rem; color:#aaa; margin-top:10px; height:10px;"></div>
+
+    <h3 style="margin: 20px 0 10px;">動物パン図鑑 (<span id="count">0</span>/15)</h3>
+
+    <div class="collection" id="collection"></div>
+
+    <div class="ranking-box">
+
+        <h4 style="margin:0 0 10px 0; font-size:0.9rem;">夢の中の職人ランキング</h4>
+
+        <div id="ranking-list"></div>
+
+    </div>
+
+</div>
+
+<div class="ad-container">
+
+    <a href="https://px.a8.net/svt/ejp?a8mat=45FY5Z+44UE0I+25KS+6EU6P" rel="nofollow">
+
+    <img border="0" width="300" height="250" alt="" src="https://www26.a8.net/svt/bgt?aid=251006903250&wid=001&eno=01&mid=s00000010054001077000&mc=1"></a>
+
+    <img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=45FY5Z+44UE0I+25KS+6EU6P" alt="">
+
+</div>
+
+<footer>
+
+    <hr>
+
+    <h3>プライバシーポリシー</h3>
+
+    <p>当サイトは、ゲームの進行状況を保存するためにブラウザのLocalStorageを使用します。データは広告表示の最適化のためにCookieを利用することがありますが、個人を特定する情報は取得しません。</p>
+
+    <p>&copy; 2024 まどろみベーカリー Project</p>
+
+</footer>
+
+<script>
+
+    const animals = [
+
+        {id:0, char:'🐰'}, {id:1, char:'🐱'}, {id:2, char:'🐻'}, {id:3, char:'🐼'}, {id:4, char:'🐶'},
+
+        {id:5, char:'🐥'}, {id:6, char:'🐸'}, {id:7, char:'🦄'}, {id:8, char:'🦁'}, {id:9, char:'🦊'},
+
+        {id:10, char:'🐨'}, {id:11, char:'🐙'}, {id:12, char:'🐢'}, {id:13, char:'🐋'}, {id:14, char:'🦖'}
+
+    ];
+
+    const ranks = ["見習いパン職人", "まどろみ助手", "ふわふわ職人", "夢の店長", "伝説のパン神"];
+
+    let state = {
+
+        power: 0,
+
+        unlocked: [],
+
+        level: 0,
+
+        totalTaps: 0
+
+    };
+
+    function loadGame() {
+
+        const saved = localStorage.getItem('madoromi_v2');
+
+        if (saved) state = JSON.parse(saved);
+
+        updateUI();
+
+        renderCollection();
+
+        updateRanking();
+
+    }
+
+    function saveGame() {
+
+        localStorage.setItem('madoromi_v2', JSON.stringify(state));
+
+        document.getElementById('save-msg').innerText = "夢を保存中...";
+
+        setTimeout(() => document.getElementById('save-msg').innerText = "", 1000);
+
+    }
+
+    function tapDough() {
+
+        const gain = 1 + state.level;
+
+        state.power += gain;
+
+        state.totalTaps++;
+
+        const d = document.getElementById('dough');
+
+        d.style.transform = `scale(${1.1 + (state.level * 0.05)}) rotate(${Math.random()*10-5}deg)`;
+
+        setTimeout(() => d.style.transform = 'scale(1)', 50);
+
+        updateUI();
+
+        if(state.totalTaps % 20 === 0) saveGame();
+
+    }
+
+    function bakeBread() {
+
+        if (state.power < 100) return alert("パワー不足です");
+
+        state.power -= 100;
+
+        const d = document.getElementById('dough');
+
+        d.innerText = '✨';
+
+        setTimeout(() => {
+
+            const pick = animals[Math.floor(Math.random() * animals.length)];
+
+            d.innerText = pick.char;
+
+            if(!state.unlocked.includes(pick.id)) state.unlocked.push(pick.id);
+
+            setTimeout(() => { d.innerText = '🍞'; updateUI(); saveGame(); }, 1500);
+
+        }, 800);
+
+    }
+
+    function upgradeBakery() {
+
+        const cost = (state.level + 1) * 500;
+
+        if (state.power < cost) return alert("レベルアップには " + cost + "pt 必要です");
+
+        state.power -= cost;
+
+        state.level++;
+
+        updateUI();
+
+        saveGame();
+
+        alert("職人レベルが上がりました！一度に貰えるパワーが増えました！");
+
+    }
+
+    function updateUI() {
+
+        document.getElementById('power').innerText = state.power;
+
+        document.getElementById('count').innerText = state.unlocked.length;
+
+        document.getElementById('rank-name').innerText = ranks[Math.min(state.level, 4)];
+
+        document.getElementById('upgrade-btn').innerText = `職人レベルUP\n(${(state.level + 1) * 500}pt)`;
+
+        renderCollection();
+
+    }
+
+    function renderCollection() {
+
+        const container = document.getElementById('collection');
+
+        container.innerHTML = '';
+
+        animals.forEach(a => {
+
+            const div = document.createElement('div');
+
+            div.className = 'item' + (state.unlocked.includes(a.id) ? ' unlocked' : '');
+
+            div.innerText = a.char;
+
+            container.appendChild(div);
+
+        });
+
+    }
+
+    // 擬似的な世界の職人ランキング
+
+    function updateRanking() {
+
+        const list = document.getElementById('ranking-list');
+
+        const players = [
+
+            {n: "あなた", p: state.totalTaps * 10 + state.power},
+
+            {n: "ねむねむ職人", p: 12500},
+
+            {n: "爆食いバク", p: 8800},
+
+            {n: "クロワッサン騎士", p: 5400},
+
+            {n: "もちもち店主", p: 2100}
+
+        ].sort((a,b) => b.p - a.p);
+
+        list.innerHTML = players.map((p, i) => `
+
+            <div class="ranking-item">
+
+                <span>${i+1}位 ${p.n}</span>
+
+                <span>${p.p.toLocaleString()} pts</span>
+
+            </div>
+
+        `).join('');
+
+    }
+
+    loadGame();
+
+</script>
+
+</body>
+
+</html>
